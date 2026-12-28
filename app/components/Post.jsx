@@ -9,15 +9,17 @@ const Post = ({ id, title, content, completed = false, onPostUpdated }) => {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleDelete = () => {
+    if (!confirm("Delete this task?")) return
     fetch(`/api/posts/${id}`, {
       method: 'DELETE',
     })
       .then(res => {
+        if (!res.ok) throw Error()
         if (res.ok) {
           onPostUpdated()
         }
       })
-      .catch(err => console.error('Error deleting post:', err))
+      .catch(err => alert('Could not delete task.'))
   }
 
   const handleUpdate = (event) => {
@@ -74,12 +76,13 @@ const Post = ({ id, title, content, completed = false, onPostUpdated }) => {
       }),
     })
       .then(res => {
+        if (!res.ok) throw Error()
         if (res.ok) {
           setIsCompleted(newCompletedStatus)
           onPostUpdated()
         }
       })
-      .catch(err => console.error('Error updating completion status:', err))
+      .catch(err => alert('Could not update task.'))
   }
 
   if (isEditing) {
@@ -174,7 +177,7 @@ const Post = ({ id, title, content, completed = false, onPostUpdated }) => {
   return (
     <div className={`bg-white rounded-lg shadow-lg p-6 transition-all duration-300 hover:shadow-xl ${isCompleted ? 'border-l-4 border-green-500' : ''}`}>
       <div className="flex justify-between items-start mb-4">
-        <div className="flex-1">
+        <div className="flex-1 min-w-0 break-words">
           <h4 className={`text-xl font-semibold ${isCompleted ? 'text-gray-500 line-through' : 'text-gray-800'}`}>
             {title}
           </h4>
@@ -184,7 +187,7 @@ const Post = ({ id, title, content, completed = false, onPostUpdated }) => {
         </div>
         <div className="flex items-center space-x-2">
           <button
-            onClick={toggleComplete}
+            aria-label={isCompleted ? "Reopen task" : "Complete task"} onClick={toggleComplete}
             className={`p-2 rounded-full transition-colors duration-200 ${
               isCompleted 
                 ? 'bg-green-100 text-green-600 hover:bg-green-200' 
@@ -222,4 +225,4 @@ const Post = ({ id, title, content, completed = false, onPostUpdated }) => {
   )
 }
 
-export default Post 
+export default Post
